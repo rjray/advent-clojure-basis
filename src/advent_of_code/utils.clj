@@ -4,6 +4,14 @@
   (:import (java.security MessageDigest)
            (java.math BigInteger)))
 
+(def ^:private digits {\0 0, \1 1, \2 2, \3 3, \4 4, \5 5, \6 6, \7 7, \8 8
+                       \9 9})
+
+(defn ->digits
+  "Convert a string of digits to a list of individual numbers"
+  [string]
+  (map digits string))
+
 (defn read-input
   "Read in the content of the given day-file and return as a blob"
   [day]
@@ -20,11 +28,13 @@
   (str/split-lines input))
 
 (defn to-matrix
-  "Turn a blob (or block) into a vector of vectors"
-  [input]
-  (->> input
-       to-lines
-       (mapv vec)))
+  "Turn a blob (or block) into a vector of vectors, possibly substituting vals"
+  [input & [subst]]
+  (let [lines (to-lines input)]
+    (if subst
+      (let [with-subs (fn [line] (mapv #(get subst % %) line))]
+        (mapv with-subs lines))
+      (mapv vec lines))))
 
 (defn parse-out-longs
   "Parse out all numbers in `line` that are integers (longs)"
@@ -38,10 +48,25 @@
        (map #(str/replace % "-" " "))
        (map parse-out-longs)))
 
+(defn tokenize
+  "Essentially split `line` on white-space, returning a list of tokens"
+  [line]
+  (str/split line #"\s+"))
+
+(defn alphanum-tokenize
+  "Extract all alpha-numeric tokens from `line`, ignoring everything else"
+  [line]
+  (re-seq #"\w+" line))
+
 (defn manhattan
   "Calculate the Manhattan Distance between two points."
   [[^long y1 ^long x1] [^long y2 ^long x2]]
   (+ (abs (- y1 y2)) (abs (- x1 x2))))
+
+(defn manhattan3
+  "Calculate the Manhattan Distance between two points."
+  [[^long z1 ^long y1 ^long x1] [^long z2 ^long y2 ^long x2]]
+  (+ (abs (- z2 z1)) (abs (- y1 y2)) (abs (- x1 x2))))
 
 (defn first-duplicate
   "Find first element of collection that is a duplicate"
@@ -108,8 +133,15 @@
       :else             (recur x ps factors))))
 
 ;; https://stackoverflow.com/questions/10347315/matrix-transposition-in-clojure
-(defn transpose [m]
+(defn transpose
+  "Transpose the given matrix `m` on the diagonal"
+  [m]
   (apply mapv vector m))
+
+(defn rotate-cw
+  "Rotate the given matrix `m` one turn clockwise"
+  [m]
+  (mapv #(vec (reverse %)) (transpose m)))
 
 ;; Taken from https://github.com/narimiran/AdventOfCode2023/blob/main/clojure/aoc.clj
 (defn gcd
