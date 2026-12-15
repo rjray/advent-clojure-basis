@@ -3,7 +3,7 @@
   :url "https://github.com/rjray/advent-20XX-clojure"
   :license {:name "MIT"
             :url "https://opensource.org/license/mit/"}
-  :dependencies [[org.clojure/clojure "1.12.7"]
+  :dependencies [[org.clojure/clojure "1.12.8"]
                  [org.clojure/tools.cli "1.4.256"]
                  [org.clojure/math.numeric-tower "0.1.1"]
                  [org.clojure/math.combinatorics "0.3.2"]

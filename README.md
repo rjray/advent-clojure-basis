@@ -16,10 +16,6 @@ comment code after the fact, when I'm not racing the clock.
 
 Number of answers correct on first submission: -/- (--%)
 
-Highest finish for first half: -
-
-Highest finish for second half: -
-
 ## Usage
 
 This project is managed with [Leiningen](https://leiningen.org/). Running the
